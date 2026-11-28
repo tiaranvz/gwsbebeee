@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>a little page for bebe</title>
+    <meta
+      name="description"
+      content="A minimalist editorial-style romantic get-well-soon digital love note."
+    />
+    <meta property="og:title" content="a little page for bebe" />
+    <meta
+      property="og:description"
+      content="A minimalist editorial-style romantic get-well-soon digital love note."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#790C12" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --wine: #790c12;
+        --cream: #fff7e1;
+
+        --wine-muted: rgba(121, 12, 18, 0.72);
+        --wine-line: rgba(121, 12, 18, 0.22);
+        --wine-faint: rgba(121, 12, 18, 0.06);
+
+        --cream-muted: rgba(255, 247, 225, 0.78);
+        --cream-line: rgba(255, 247, 225, 0.24);
+        --cream-faint: rgba(255, 247, 225, 0.09);
+
+        --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --player-height: 64px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background-color: var(--wine);
+        color: var(--cream);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow: hidden;
+      }
+
+      /* Subtle archival paper grain */
+      .paper-grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        opacity: 0.04;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: 200px 200px;
+      }
+
+      :focus-visible {
+        outline: 1.5px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      /* Portrait Stage */
+      .stage {
+        position: relative;
+        width: 100%;
+        height: calc(100svh - var(--player-height));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(0.75rem, 2.5vh, 1.75rem) 1rem;
+        background-color: var(--wine);
+      }
+
+      /* Portrait Booklet Frame */
+      .portrait-deck {
+        position: relative;
+        width: min(100%, 440px);
+        height: min(100%, 760px);
+        aspect-ratio: 9 / 15.5;
+        max-height: 100%;
+        overflow: hidden;
+      }
+
+      /* Individual Portrait Slides */
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.5rem 1.75rem 1.65rem;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(18px) scale(0.99);
+        transition:
+          opacity 520ms var(--ease-out),
+          transform 520ms var(--ease-out),
+          visibility 0s linear 520ms;
+      }
+
+      .slide.is-active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+        transition:
+          opacity 520ms var(--ease-out),
+          transform 520ms var(--ease-out),
+          visibility 0s linear 0s;
+      }
+
+      .slide--wine {
+        background-color: var(--wine);
+        color: var(--cream);
+        border: 1px solid var(--cream-line);
+        --muted: var(--cream-muted);
+        --line: var(--cream-line);
+        --faint: var(--cream-faint);
+      }
+
+      .slide--cream {
+        background-color: var(--cream);
+        color: var(--wine);
+        border: 1px solid var(--wine-line);
+        --muted: var(--wine-muted);
+        --line: var(--wine-line);
+        --faint: var(--wine-faint);
+      }
+
+      /* Slide Top Bar */
+      .slide-top {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand-wordmark {
+        font-family: var(--font-display);
+        font-size: 1.0625rem;
+        font-style: italic;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: currentColor;
+        white-space: nowrap;
+      }
+
+      .slide-dots {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .slide-dot-btn {
+        min-width: 28px;
+        min-height: 32px;
+        padding: 0 0.25rem;
+        background: transparent;
+        border: 0;
+        font-family: var(--font-body);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        cursor: pointer;
+        position: relative;
+        transition: color 180ms var(--ease-out);
+      }
+
+      .slide-dot-btn::after {
+        content: "";
+        position: absolute;
+        left: 0.25rem;
+        right: 0.25rem;
+        bottom: 5px;
+        height: 1px;
+        background-color: currentColor;
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 200ms var(--ease-out);
+      }
+
+      .slide-dot-btn:hover,
+      .slide-dot-btn.is-current {
+        color: currentColor;
+      }
+
+      .slide-dot-btn.is-current {
+        opacity: 1;
+      }
+
+      .slide-dot-btn:not(.is-current) {
+        opacity: 0.55;
+      }
+
+      .slide-dot-btn.is-current::after {
+        transform: scaleX(1);
+      }
+
+      /* Slide Body */
+      .slide-body {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-block: 1.25rem;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+
+      .slide-body::-webkit-scrollbar {
+        display: none;
+      }
+
+      .section-index {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .section-number {
+        font-family: var(--font-display);
+        font-size: 0.9375rem;
+        font-style: italic;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .section-rule {
+        flex: 1;
+        height: 1px;
+        background-color: var(--line);
+      }
+
+      .section-heart {
+        width: 13px;
+        height: 13px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      /* Slide 01: Opening */
+      .opening-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(2.15rem, 6.4vw, 3.1rem);
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+
+      .opening-actions {
+        margin-top: 2.25rem;
+      }
+
+      .btn-editorial {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0.8125rem 1.75rem;
+        font-family: var(--font-body);
+        font-size: 0.9375rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        color: var(--wine);
+        background-color: var(--cream);
+        border: 1px solid var(--cream);
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          transform 200ms var(--ease-out),
+          background-color 200ms var(--ease-out),
+          color 200ms var(--ease-out);
+      }
+
+      .btn-editorial:hover {
+        background-color: transparent;
+        color: var(--cream);
+        transform: translateY(-2px);
+      }
+
+      .btn-editorial:active {
+        transform: translateY(0);
+      }
+
+      /* Slide 02: Letter */
+      .letter-frame {
+        padding-block: 2rem;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .letter-quote {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.85rem, 5.8vw, 2.65rem);
+        font-weight: 400;
+        font-style: italic;
+        line-height: 1.24;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+
+      .letter-ornament {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+      }
+
+      .letter-ornament-line {
+        width: 36px;
+        height: 1px;
+        background-color: var(--line);
+      }
+
+      /* Slide 03: Reminder & Care Icons (Portrait Vertical List) */
+      .reminder-title {
+        margin: 0 0 1.75rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.95rem, 5.8vw, 2.7rem);
+        font-weight: 400;
+        line-height: 1.14;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+
+      .care-list {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .care-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0.25rem;
+        transition: background-color 200ms var(--ease-out);
+      }
+
+      .care-item + .care-item {
+        border-top: 1px solid var(--line);
+      }
+
+      .care-item:hover {
+        background-color: var(--cream-faint);
+      }
+
+      .care-icon-wrap {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        transition:
+          transform 200ms var(--ease-out),
+          border-color 200ms var(--ease-out);
+      }
+
+      .care-item:hover .care-icon-wrap {
+        transform: translateY(-1px);
+        border-color: var(--cream);
+      }
+
+      .care-icon {
+        width: 17px;
+        height: 17px;
+      }
+
+      .care-label {
+        font-family: var(--font-display);
+        font-size: 1.45rem;
+        font-style: italic;
+        font-weight: 400;
+        line-height: 1.2;
+      }
+
+      .care-step {
+        margin-left: auto;
+        font-family: var(--font-body);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+
+      /* Slide 04: Closing */
+      .closing-wrap {
+        text-align: center;
+        padding-block: 1.5rem;
+      }
+
+      .closing-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.65rem, 5.2vw, 2.55rem);
+        font-weight: 400;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+      }
+
+      .closing-ornament {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+      }
+
+      /* Slide Bottom Controls */
+      .slide-bottom {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .slide-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 44px;
+        padding: 0 0.25rem;
+        background: transparent;
+        border: 0;
+        font-family: var(--font-body);
+        font-size: 0.8125rem;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          color 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
+      }
+
+      .slide-nav-btn:hover {
+        color: currentColor;
+      }
+
+      .slide-nav-btn--next:hover {
+        transform: translateX(2px);
+      }
+
+      .slide-nav-btn--prev:hover {
+        transform: translateX(-2px);
+      }
+
+      .slide-counter {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 0.9375rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+
+      /* Corner & Edge Doodles (strictly corners and edges inside portrait slide) */
+      .corner-doodle {
+        position: absolute;
+        pointer-events: none;
+        z-index: 1;
+        color: currentColor;
+        opacity: 0.36;
+      }
+
+      .corner-doodle--tl {
+        top: 4.35rem;
+        left: 1rem;
+      }
+
+      .corner-doodle--tr {
+        top: 4.35rem;
+        right: 1rem;
+      }
+
+      .corner-doodle--bl {
+        bottom: 4.45rem;
+        left: 1rem;
+      }
+
+      .corner-doodle--br {
+        bottom: 4.45rem;
+        right: 1rem;
+      }
+
+      /* Fixed Minimal Bottom Audio Player */
+      .audio-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        height: var(--player-height);
+        background-color: var(--wine);
+        color: var(--cream);
+        border-top: 1px solid var(--cream-line);
+      }
+
+      .audio-inner {
+        max-width: 440px;
+        height: 100%;
+        margin-inline: auto;
+        padding: 0 1rem;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .play-btn {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+        color: var(--cream);
+        border: 1px solid var(--cream-line);
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          background-color 180ms var(--ease-out),
+          color 180ms var(--ease-out),
+          border-color 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
+      }
+
+      .play-btn:hover {
+        background-color: var(--cream);
+        color: var(--wine);
+        border-color: var(--cream);
+      }
+
+      .play-btn:active {
+        transform: scale(0.96);
+      }
+
+      .play-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .track-meta {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.08rem;
+      }
+
+      .track-title {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-style: italic;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--cream);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .track-artist {
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        line-height: 1.2;
+        color: var(--cream-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .track-progress-group {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-width: 118px;
+      }
+
+      .seek-wrap {
+        position: relative;
+        width: 78px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+      }
+
+      .seek-track {
+        position: relative;
+        width: 100%;
+        height: 2px;
+        background-color: var(--cream-line);
+        overflow: hidden;
+      }
+
+      .seek-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 0%;
+        background-color: var(--cream);
+        pointer-events: none;
+      }
+
+      .seek-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .track-time {
+        font-family: var(--font-body);
+        font-size: 0.7rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--cream-muted);
+        white-space: nowrap;
+      }
+
+      .audio-fallback {
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        color: var(--cream-muted);
+        white-space: nowrap;
+      }
+
+      .audio-bar.is-missing .track-progress-group {
+        display: none;
+      }
+
+      .audio-bar.is-missing .audio-fallback {
+        display: inline-flex;
+      }
+
+      .audio-upload-label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 0 0.7rem;
+        border: 1px solid var(--cream-line);
+        color: var(--cream);
+        cursor: pointer;
+        font-size: 0.72rem;
+        transition:
+          background-color 180ms var(--ease-out),
+          color 180ms var(--ease-out),
+          border-color 180ms var(--ease-out);
+      }
+
+      .audio-upload-label:hover {
+        background-color: var(--cream);
+        color: var(--wine);
+        border-color: var(--cream);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Mobile Full-Bleed Portrait */
+      @media (max-width: 520px) {
+        :root {
+          --player-height: 60px;
+        }
+
+        .stage {
+          padding: 0;
+        }
+
+        .portrait-deck {
+          width: 100%;
+          height: 100%;
+          aspect-ratio: auto;
+        }
+
+        .slide {
+          padding: 1.25rem 1.35rem 1.35rem;
+          border-left: 0;
+          border-right: 0;
+          border-top: 0;
+        }
+
+        .audio-inner {
+          max-width: none;
+          padding-inline: 1rem;
+        }
+
+        .audio-fallback-hint {
+          display: none;
+        }
+
+        .corner-doodle {
+          transform: scale(0.84);
+          opacity: 0.32;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slide,
+        .slide.is-active,
+        .btn-editorial,
+        .care-icon-wrap,
+        .play-btn,
+        .slide-nav-btn,
+        .slide-dot-btn::after {
+          transition: none;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <main class="stage">
+      <div class="portrait-deck" id="portrait-deck" role="region" aria-label="a little page for bebe slides">
+        <!-- SLIDE 01: Opening (Red Wine) -->
+        <section
+          id="slide-1"
+          class="slide slide--wine is-active"
+          aria-hidden="false"
+          aria-label="Slide 1 of 4: Opening"
+        >
+          <header class="slide-top">
+            <span class="brand-wordmark">a little page for bebe</span>
+            <div class="slide-dots" role="tablist" aria-label="slides">
+              <button type="button" class="slide-dot-btn is-current" data-slide="0" aria-label="Slide 1">01</button>
+              <button type="button" class="slide-dot-btn" data-slide="1" aria-label="Slide 2">02</button>
+              <button type="button" class="slide-dot-btn" data-slide="2" aria-label="Slide 3">03</button>
+              <button type="button" class="slide-dot-btn" data-slide="3" aria-label="Slide 4">04</button>
+            </div>
+          </header>
+
+          <!-- Corner doodle: tiny smiling tooth with braces (top-left) -->
+          <svg
+            class="corner-doodle corner-doodle--tl"
+            width="34"
+            height="38"
+            viewBox="0 0 38 42"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 8.5C8 8.5 5.5 11.5 5.5 16C5.5 21 8.2 24.5 9.8 31.5C10.5 34.5 12 36 13.8 36C15.4 36 16.5 32.5 19 32.5C21.5 32.5 22.6 36 24.2 36C26 36 27.5 34.5 28.2 31.5C29.8 24.5 32.5 21 32.5 16C32.5 11.5 30 8.5 27 8.5C24.5 8.5 22.5 10.2 19 10.2C15.5 10.2 13.5 8.5 11 8.5Z"
+              stroke="currentColor"
+              stroke-width="1.15"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M6.8 18.5C12.5 19.6 25.5 19.6 31.2 18.5"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+            <rect x="11" y="16.8" width="3.4" height="3.4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="17.3" y="17.1" width="3.4" height="3.4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="23.6" y="16.8" width="3.4" height="3.4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <path
+              d="M15.8 24.2C17.2 25.6 20.8 25.6 22.2 24.2"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <!-- Corner doodle: delicate braces archwire & tiny heart (bottom-right) -->
+          <svg
+            class="corner-doodle corner-doodle--br"
+            width="48"
+            height="24"
+            viewBox="0 0 54 26"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 15.5C15 10 39 10 51 15.5"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+            <rect x="10" y="10.8" width="4" height="4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="25" y="9.3" width="4" height="4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="40" y="10.8" width="4" height="4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <path
+              d="M27 20.5C27 20.5 23.8 18.4 23.8 16.5C23.8 15.5 24.6 14.8 25.5 14.8C26.2 14.8 26.7 15.2 27 15.8C27.3 15.2 27.8 14.8 28.5 14.8C29.4 14.8 30.2 15.5 30.2 16.5C30.2 18.4 27 20.5 27 20.5Z"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <div class="slide-body">
+            <div class="section-index">
+              <span class="section-number">01</span>
+              <span class="section-rule" aria-hidden="true"></span>
+              <svg class="section-heart" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M8 13.7S2.2 9.9 2.2 5.9C2.2 4.1 3.6 2.8 5.2 2.8C6.4 2.8 7.4 3.5 8 4.6C8.6 3.5 9.6 2.8 10.8 2.8C12.4 2.8 13.8 4.1 13.8 5.9C13.8 9.9 8 13.7 8 13.7Z"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <h1 class="opening-title">hey, bebe! this little page is for u romettkuuu</h1>
+
+            <div class="opening-actions">
+              <button type="button" id="open-page-btn" class="btn-editorial" data-next>
+                open this little page ♡
+              </button>
+            </div>
+          </div>
+
+          <footer class="slide-bottom">
+            <span class="slide-counter">01 / 04</span>
+            <button type="button" class="slide-nav-btn slide-nav-btn--next" data-next>
+              next →
+            </button>
+          </footer>
+        </section>
+
+        <!-- SLIDE 02: Letter (Lemon Cream) -->
+        <section
+          id="slide-2"
+          class="slide slide--cream"
+          aria-hidden="true"
+          aria-label="Slide 2 of 4: Letter"
+        >
+          <header class="slide-top">
+            <span class="brand-wordmark">a little page for bebe</span>
+            <div class="slide-dots" role="tablist" aria-label="slides">
+              <button type="button" class="slide-dot-btn" data-slide="0" aria-label="Slide 1">01</button>
+              <button type="button" class="slide-dot-btn is-current" data-slide="1" aria-label="Slide 2">02</button>
+              <button type="button" class="slide-dot-btn" data-slide="2" aria-label="Slide 3">03</button>
+              <button type="button" class="slide-dot-btn" data-slide="3" aria-label="Slide 4">04</button>
+            </div>
+          </header>
+
+          <!-- Corner doodle: tiny tooth & heart (top-right) -->
+          <svg
+            class="corner-doodle corner-doodle--tr"
+            width="36"
+            height="34"
+            viewBox="0 0 42 40"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 10C9.4 10 7.2 12.6 7.2 16.4C7.2 20.6 9.5 23.8 10.9 29.8C11.5 32.3 12.8 33.6 14.3 33.6C15.7 33.6 16.6 30.6 18.8 30.6C21 30.6 21.9 33.6 23.3 33.6C24.8 33.6 26.1 32.3 26.7 29.8C28.1 23.8 30.4 20.6 30.4 16.4C30.4 12.6 28.2 10 25.6 10C23.5 10 21.8 11.4 18.8 11.4C15.8 11.4 14.1 10 12 10Z"
+              stroke="currentColor"
+              stroke-width="1.15"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M34.5 12.5C34.5 12.5 31.8 10.7 31.8 9.1C31.8 8.2 32.5 7.6 33.3 7.6C33.9 7.6 34.3 8 34.5 8.5C34.7 8 35.1 7.6 35.7 7.6C36.5 7.6 37.2 8.2 37.2 9.1C37.2 10.7 34.5 12.5 34.5 12.5Z"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <!-- Corner doodle: tiny braces bracket line (bottom-left) -->
+          <svg
+            class="corner-doodle corner-doodle--bl"
+            width="44"
+            height="20"
+            viewBox="0 0 48 22"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path d="M3 11H45" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+            <rect x="11" y="8.5" width="4.5" height="5" rx="0.8" stroke="currentColor" stroke-width="1" />
+            <rect x="21.75" y="8.5" width="4.5" height="5" rx="0.8" stroke="currentColor" stroke-width="1" />
+            <rect x="32.5" y="8.5" width="4.5" height="5" rx="0.8" stroke="currentColor" stroke-width="1" />
+          </svg>
+
+          <div class="slide-body">
+            <div class="section-index">
+              <span class="section-number">02</span>
+              <span class="section-rule" aria-hidden="true"></span>
+              <svg class="section-heart" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M8 13.7S2.2 9.9 2.2 5.9C2.2 4.1 3.6 2.8 5.2 2.8C6.4 2.8 7.4 3.5 8 4.6C8.6 3.5 9.6 2.8 10.8 2.8C12.4 2.8 13.8 4.1 13.8 5.9C13.8 9.9 8 13.7 8 13.7Z"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="letter-frame">
+              <p class="letter-quote">hope u feel better soon. don't forget to rest, okkkkkk</p>
+
+              <div class="letter-ornament" aria-hidden="true">
+                <span class="letter-ornament-line"></span>
+                <svg class="section-heart" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M8 13.7S2.2 9.9 2.2 5.9C2.2 4.1 3.6 2.8 5.2 2.8C6.4 2.8 7.4 3.5 8 4.6C8.6 3.5 9.6 2.8 10.8 2.8C12.4 2.8 13.8 4.1 13.8 5.9C13.8 9.9 8 13.7 8 13.7Z"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="letter-ornament-line"></span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-bottom">
+            <button type="button" class="slide-nav-btn slide-nav-btn--prev" data-prev>
+              ← prev
+            </button>
+            <span class="slide-counter">02 / 04</span>
+            <button type="button" class="slide-nav-btn slide-nav-btn--next" data-next>
+              next →
+            </button>
+          </footer>
+        </section>
+
+        <!-- SLIDE 03: Reminder (Red Wine) -->
+        <section
+          id="slide-3"
+          class="slide slide--wine"
+          aria-hidden="true"
+          aria-label="Slide 3 of 4: Reminder"
+        >
+          <header class="slide-top">
+            <span class="brand-wordmark">a little page for bebe</span>
+            <div class="slide-dots" role="tablist" aria-label="slides">
+              <button type="button" class="slide-dot-btn" data-slide="0" aria-label="Slide 1">01</button>
+              <button type="button" class="slide-dot-btn" data-slide="1" aria-label="Slide 2">02</button>
+              <button type="button" class="slide-dot-btn is-current" data-slide="2" aria-label="Slide 3">03</button>
+              <button type="button" class="slide-dot-btn" data-slide="3" aria-label="Slide 4">04</button>
+            </div>
+          </header>
+
+          <!-- Corner doodle: tiny heart & curved wire (top-left) -->
+          <svg
+            class="corner-doodle corner-doodle--tl"
+            width="40"
+            height="22"
+            viewBox="0 0 44 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path d="M4 16C14 11 30 11 40 16" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+            <rect x="20" y="10" width="4" height="4" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <path
+              d="M11 8.5C11 8.5 8.5 6.9 8.5 5.4C8.5 4.6 9.1 4 9.8 4C10.4 4 10.8 4.4 11 4.9C11.2 4.4 11.6 4 12.2 4C12.9 4 13.5 4.6 13.5 5.4C13.5 6.9 11 8.5 11 8.5Z"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <!-- Corner doodle: tiny smiling tooth with braces (bottom-right) -->
+          <svg
+            class="corner-doodle corner-doodle--br"
+            width="32"
+            height="36"
+            viewBox="0 0 38 42"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 8.5C8 8.5 5.5 11.5 5.5 16C5.5 21 8.2 24.5 9.8 31.5C10.5 34.5 12 36 13.8 36C15.4 36 16.5 32.5 19 32.5C21.5 32.5 22.6 36 24.2 36C26 36 27.5 34.5 28.2 31.5C29.8 24.5 32.5 21 32.5 16C32.5 11.5 30 8.5 27 8.5C24.5 8.5 22.5 10.2 19 10.2C15.5 10.2 13.5 8.5 11 8.5Z"
+              stroke="currentColor"
+              stroke-width="1.15"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path d="M7 18.5C12.5 19.5 25.5 19.5 31 18.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+            <rect x="11.5" y="16.9" width="3.2" height="3.2" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="17.4" y="17.1" width="3.2" height="3.2" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="23.3" y="16.9" width="3.2" height="3.2" rx="0.7" stroke="currentColor" stroke-width="1" />
+          </svg>
+
+          <div class="slide-body">
+            <div class="section-index">
+              <span class="section-number">03</span>
+              <span class="section-rule" aria-hidden="true"></span>
+              <svg class="section-heart" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M8 13.7S2.2 9.9 2.2 5.9C2.2 4.1 3.6 2.8 5.2 2.8C6.4 2.8 7.4 3.5 8 4.6C8.6 3.5 9.6 2.8 10.8 2.8C12.4 2.8 13.8 4.1 13.8 5.9C13.8 9.9 8 13.7 8 13.7Z"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <h2 class="reminder-title">rest well, eat well, feel better.</h2>
+
+            <div class="care-list">
+              <!-- Tiny medicine icon 1: capsule pill -->
+              <div class="care-item">
+                <span class="care-icon-wrap" aria-hidden="true">
+                  <svg class="care-icon" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M10.5 20.5L20.5 10.5C22.2 8.8 22.2 6.2 20.5 4.5C18.8 2.8 16.2 2.8 14.5 4.5L4.5 14.5C2.8 16.2 2.8 18.8 4.5 20.5C6.2 22.2 8.8 22.2 10.5 20.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M9.5 9.5L14.5 14.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="care-label">rest well</span>
+                <span class="care-step">i</span>
+              </div>
+
+              <!-- Tiny medicine/care icon 2: warm cup -->
+              <div class="care-item">
+                <span class="care-icon-wrap" aria-hidden="true">
+                  <svg class="care-icon" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 10H16V14.5C16 17.5 13.5 19.5 10.5 19.5C7.5 19.5 5 17.5 5 14.5V10Z"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M16 11.5H17.8C19.1 11.5 20 12.4 20 13.6C20 14.8 19.1 15.7 17.8 15.7H16"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                    />
+                    <path d="M8.5 6.5C8.5 5.4 9.3 4.8 9.3 3.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                    <path d="M12.5 6.5C12.5 5.4 13.3 4.8 13.3 3.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="care-label">eat well</span>
+                <span class="care-step">ii</span>
+              </div>
+
+              <!-- Tiny medicine icon 3: adhesive bandage -->
+              <div class="care-item">
+                <span class="care-icon-wrap" aria-hidden="true">
+                  <svg class="care-icon" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M14.8 4.2L19.8 9.2C21 10.4 21 12.4 19.8 13.6L13.6 19.8C12.4 21 10.4 21 9.2 19.8L4.2 14.8C3 13.6 3 11.6 4.2 10.4L10.4 4.2C11.6 3 13.6 3 14.8 4.2Z"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M8.5 11.5L12.5 15.5M11.5 8.5L15.5 12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                    <circle cx="11.2" cy="11.2" r="0.7" fill="currentColor" />
+                    <circle cx="12.8" cy="12.8" r="0.7" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="care-label">feel better</span>
+                <span class="care-step">iii</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-bottom">
+            <button type="button" class="slide-nav-btn slide-nav-btn--prev" data-prev>
+              ← prev
+            </button>
+            <span class="slide-counter">03 / 04</span>
+            <button type="button" class="slide-nav-btn slide-nav-btn--next" data-next>
+              next →
+            </button>
+          </footer>
+        </section>
+
+        <!-- SLIDE 04: Closing (Lemon Cream) -->
+        <section
+          id="slide-4"
+          class="slide slide--cream"
+          aria-hidden="true"
+          aria-label="Slide 4 of 4: Closing"
+        >
+          <header class="slide-top">
+            <span class="brand-wordmark">a little page for bebe</span>
+            <div class="slide-dots" role="tablist" aria-label="slides">
+              <button type="button" class="slide-dot-btn" data-slide="0" aria-label="Slide 1">01</button>
+              <button type="button" class="slide-dot-btn" data-slide="1" aria-label="Slide 2">02</button>
+              <button type="button" class="slide-dot-btn" data-slide="2" aria-label="Slide 3">03</button>
+              <button type="button" class="slide-dot-btn is-current" data-slide="3" aria-label="Slide 4">04</button>
+            </div>
+          </header>
+
+          <!-- Corner doodle: tiny braces & archwire (top-right) -->
+          <svg
+            class="corner-doodle corner-doodle--tr"
+            width="44"
+            height="24"
+            viewBox="0 0 54 26"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path d="M3 15.5C15 10 39 10 51 15.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+            <rect x="11" y="10.8" width="3.8" height="3.8" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="25.1" y="9.3" width="3.8" height="3.8" rx="0.7" stroke="currentColor" stroke-width="1" />
+            <rect x="39.2" y="10.8" width="3.8" height="3.8" rx="0.7" stroke="currentColor" stroke-width="1" />
+          </svg>
+
+          <!-- Corner doodle: tiny tooth (bottom-left) -->
+          <svg
+            class="corner-doodle corner-doodle--bl"
+            width="28"
+            height="32"
+            viewBox="0 0 38 42"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 8.5C8 8.5 5.5 11.5 5.5 16C5.5 21 8.2 24.5 9.8 31.5C10.5 34.5 12 36 13.8 36C15.4 36 16.5 32.5 19 32.5C21.5 32.5 22.6 36 24.2 36C26 36 27.5 34.5 28.2 31.5C29.8 24.5 32.5 21 32.5 16C32.5 11.5 30 8.5 27 8.5C24.5 8.5 22.5 10.2 19 10.2C15.5 10.2 13.5 8.5 11 8.5Z"
+              stroke="currentColor"
+              stroke-width="1.15"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path d="M15.8 23.5C17.2 24.9 20.8 24.9 22.2 23.5" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+          </svg>
+
+          <div class="slide-body">
+            <div class="section-index">
+              <span class="section-number">04</span>
+              <span class="section-rule" aria-hidden="true"></span>
+              <svg class="section-heart" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M8 13.7S2.2 9.9 2.2 5.9C2.2 4.1 3.6 2.8 5.2 2.8C6.4 2.8 7.4 3.5 8 4.6C8.6 3.5 9.6 2.8 10.8 2.8C12.4 2.8 13.8 4.1 13.8 5.9C13.8 9.9 8 13.7 8 13.7Z"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="closing-wrap">
+              <h2 class="closing-title">take care, bebe. loveusososoOooOOooOomuch</h2>
+
+              <div class="closing-ornament" aria-hidden="true">
+                <span class="letter-ornament-line"></span>
+                <svg class="section-heart" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M8 13.7S2.2 9.9 2.2 5.9C2.2 4.1 3.6 2.8 5.2 2.8C6.4 2.8 7.4 3.5 8 4.6C8.6 3.5 9.6 2.8 10.8 2.8C12.4 2.8 13.8 4.1 13.8 5.9C13.8 9.9 8 13.7 8 13.7Z"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="letter-ornament-line"></span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-bottom">
+            <button type="button" class="slide-nav-btn slide-nav-btn--prev" data-prev>
+              ← prev
+            </button>
+            <span class="slide-counter">04 / 04</span>
+            <button type="button" class="slide-nav-btn" data-slide="0">
+              read again ↺
+            </button>
+          </footer>
+        </section>
+      </div>
+    </main>
+
+    <!-- Fixed Minimal Bottom Audio Player -->
+    <aside id="audio-bar" class="audio-bar" aria-label="music player">
+      <audio id="bg-audio" preload="metadata" src="./assets/last-night-on-earth.mp3"></audio>
+      <input
+        id="local-audio-input"
+        class="sr-only"
+        type="file"
+        accept="audio/mpeg,audio/mp3,audio/*"
+        aria-label="Choose local audio file"
+      />
+
+      <div class="audio-inner">
+        <button
+          type="button"
+          id="play-pause-btn"
+          class="play-btn"
+          aria-label="Play Last Night on Earth by Green Day"
+          aria-pressed="false"
+        >
+          <svg id="icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4.5 3.1L13 8L4.5 12.9V3.1Z" />
+          </svg>
+          <svg
+            id="icon-pause"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+            style="display: none;"
+          >
+            <rect x="4" y="3.2" width="2.6" height="9.6" />
+            <rect x="9.4" y="3.2" width="2.6" height="9.6" />
+          </svg>
+        </button>
+
+        <div class="track-meta">
+          <span class="track-title">Last Night on Earth</span>
+          <span class="track-artist">Green Day</span>
+        </div>
+
+        <div class="track-progress-group">
+          <div class="seek-wrap">
+            <div class="seek-track" aria-hidden="true">
+              <div id="seek-fill" class="seek-fill"></div>
+            </div>
+            <input
+              type="range"
+              id="seek-slider"
+              class="seek-input"
+              min="0"
+              max="1000"
+              value="0"
+              step="1"
+              aria-label="Seek song progress"
+            />
+          </div>
+          <span id="track-time" class="track-time">0:00 / 0:00</span>
+        </div>
+
+        <div id="audio-fallback" class="audio-fallback" role="status" aria-live="polite">
+          <span class="audio-fallback-hint">add ./assets/last-night-on-earth.mp3</span>
+          <label for="local-audio-input" class="audio-upload-label">load mp3</label>
+        </div>
+      </div>
+    </aside>
+
+    <script>
+      (function () {
+        // Portrait Slide-by-Slide Controller
+        var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+        var deck = document.getElementById("portrait-deck");
+        var currentIndex = 0;
+
+        function goToSlide(index) {
+          if (index < 0 || index >= slides.length || index === currentIndex) return;
+
+          slides[currentIndex].classList.remove("is-active");
+          slides[currentIndex].setAttribute("aria-hidden", "true");
+
+          currentIndex = index;
+
+          slides[currentIndex].classList.add("is-active");
+          slides[currentIndex].setAttribute("aria-hidden", "false");
+        }
+
+        document.querySelectorAll("[data-next]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            goToSlide(currentIndex + 1);
+          });
+        });
+
+        document.querySelectorAll("[data-prev]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            goToSlide(currentIndex - 1);
+          });
+        });
+
+        document.querySelectorAll("[data-slide]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var target = Number(btn.getAttribute("data-slide"));
+            if (!isNaN(target)) {
+              goToSlide(target);
+            }
+          });
+        });
+
+        // Keyboard navigation (Left/Right/Up/Down arrows)
+        document.addEventListener("keydown", function (event) {
+          if (event.target && event.target.tagName === "INPUT") return;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+            goToSlide(currentIndex + 1);
+          } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+            goToSlide(currentIndex - 1);
+          }
+        });
+
+        // Touch swipe support on portrait deck
+        if (deck) {
+          var touchStartX = 0;
+          var touchStartY = 0;
+
+          deck.addEventListener(
+            "touchstart",
+            function (event) {
+              if (!event.touches || !event.touches.length) return;
+              touchStartX = event.touches[0].clientX;
+              touchStartY = event.touches[0].clientY;
+            },
+            { passive: true }
+          );
+
+          deck.addEventListener(
+            "touchend",
+            function (event) {
+              if (!event.changedTouches || !event.changedTouches.length) return;
+              var dx = event.changedTouches[0].clientX - touchStartX;
+              var dy = event.changedTouches[0].clientY - touchStartY;
+              if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                if (dx < 0) {
+                  goToSlide(currentIndex + 1);
+                } else {
+                  goToSlide(currentIndex - 1);
+                }
+              }
+            },
+            { passive: true }
+          );
+        }
+
+        // Minimal HTML5 Audio Player
+        var audioBar = document.getElementById("audio-bar");
+        var audio = document.getElementById("bg-audio");
+        var playBtn = document.getElementById("play-pause-btn");
+        var iconPlay = document.getElementById("icon-play");
+        var iconPause = document.getElementById("icon-pause");
+        var seekSlider = document.getElementById("seek-slider");
+        var seekFill = document.getElementById("seek-fill");
+        var trackTime = document.getElementById("track-time");
+        var localAudioInput = document.getElementById("local-audio-input");
+
+        if (!audio || !playBtn || !seekSlider || !seekFill || !trackTime || !audioBar) {
+          return;
+        }
+
+        var isSeeking = false;
+        var audioMissing = false;
+        var objectUrl = null;
+
+        function formatTime(seconds) {
+          if (!isFinite(seconds) || seconds < 0) return "0:00";
+          var mins = Math.floor(seconds / 60);
+          var secs = Math.floor(seconds % 60);
+          return mins + ":" + (secs < 10 ? "0" : "") + secs;
+        }
+
+        function setPlayingUI(playing) {
+          iconPlay.style.display = playing ? "none" : "block";
+          iconPause.style.display = playing ? "block" : "none";
+          playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+          playBtn.setAttribute(
+            "aria-label",
+            playing
+              ? "Pause Last Night on Earth by Green Day"
+              : "Play Last Night on Earth by Green Day"
+          );
+        }
+
+        function updateProgressUI() {
+          var duration = isFinite(audio.duration) ? audio.duration : 0;
+          var current = isFinite(audio.currentTime) ? audio.currentTime : 0;
+          var pct = duration > 0 ? Math.min(100, Math.max(0, (current / duration) * 100)) : 0;
+
+          if (!isSeeking) {
+            seekSlider.value = String(Math.round(pct * 10));
+          }
+          seekFill.style.width = pct + "%";
+          trackTime.textContent = formatTime(current) + " / " + formatTime(duration);
+        }
+
+        function markAudioMissing() {
+          audioMissing = true;
+          audioBar.classList.add("is-missing");
+          setPlayingUI(false);
+        }
+
+        function markAudioReady() {
+          audioMissing = false;
+          audioBar.classList.remove("is-missing");
+          updateProgressUI();
+        }
+
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          fetch("./assets/last-night-on-earth.mp3", { method: "HEAD" })
+            .then(function (res) {
+              var contentType = res.headers.get("content-type") || "";
+              if (!res.ok || contentType.indexOf("text/html") !== -1) {
+                markAudioMissing();
+              }
+            })
+            .catch(function () {});
+        }
+
+        audio.addEventListener("error", markAudioMissing);
+        audio.addEventListener("loadedmetadata", markAudioReady);
+        audio.addEventListener("canplay", markAudioReady);
+        audio.addEventListener("timeupdate", updateProgressUI);
+        audio.addEventListener("ended", function () {
+          setPlayingUI(false);
+          updateProgressUI();
+        });
+        audio.addEventListener("play", function () {
+          setPlayingUI(true);
+        });
+        audio.addEventListener("pause", function () {
+          setPlayingUI(false);
+        });
+
+        playBtn.addEventListener("click", function () {
+          if (audioMissing || audio.error) {
+            if (localAudioInput) {
+              localAudioInput.click();
+            }
+            return;
+          }
+
+          if (audio.paused) {
+            var playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(function () {
+                if (audio.error || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                  markAudioMissing();
+                } else {
+                  setPlayingUI(false);
+                }
+              });
+            }
+          } else {
+            audio.pause();
+          }
+        });
+
+        seekSlider.addEventListener("pointerdown", function () {
+          isSeeking = true;
+        });
+
+        seekSlider.addEventListener("pointerup", function () {
+          isSeeking = false;
+        });
+
+        seekSlider.addEventListener("input", function () {
+          var duration = isFinite(audio.duration) ? audio.duration : 0;
+          var ratio = Number(seekSlider.value) / 1000;
+          seekFill.style.width = ratio * 100 + "%";
+          if (duration > 0) {
+            audio.currentTime = ratio * duration;
+            trackTime.textContent =
+              formatTime(audio.currentTime) + " / " + formatTime(duration);
+          }
+        });
+
+        seekSlider.addEventListener("change", function () {
+          isSeeking = false;
+          var duration = isFinite(audio.duration) ? audio.duration : 0;
+          if (duration > 0) {
+            audio.currentTime = (Number(seekSlider.value) / 1000) * duration;
+          }
+        });
+
+        if (localAudioInput) {
+          localAudioInput.addEventListener("change", function (event) {
+            var files = event.target && event.target.files;
+            if (!files || !files.length) return;
+            if (objectUrl) {
+              URL.revokeObjectURL(objectUrl);
+            }
+            objectUrl = URL.createObjectURL(files[0]);
+            audio.src = objectUrl;
+            audio.load();
+            markAudioReady();
+            var playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(function () {
+                setPlayingUI(false);
+              });
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

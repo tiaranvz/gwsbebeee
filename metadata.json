@@ -1,0 +1,6 @@
+{
+  "name": "a little page for bebe",
+  "description": "A minimalist editorial-style romantic get-well-soon digital love note.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
